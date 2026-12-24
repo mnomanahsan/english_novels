@@ -33,7 +33,9 @@ class NovelDetailViewModel(private val repo: NovelsNetworkRepository) : ViewMode
             try {
                 val data=repo.loadNovelDetails(apikey,id)
                 _NovelDetails.value= Response.Success(data)
-            }catch (e: Exception) {
+            }catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _NovelDetails.value= Response.Error(e)
             }
         }

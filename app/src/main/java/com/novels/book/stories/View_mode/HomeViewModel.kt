@@ -35,7 +35,9 @@ class HomeViewModel(private val repo: NovelsNetworkRepository) : ViewModel() {
                 val data=repo.loadHomeCategs(apikey)
                 homeCategData.value= Response.Success(data)
             }
-            catch (e: Exception){
+            catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception){
                 homeCategData.value= Response.Error(e)
             }
         }
@@ -63,7 +65,9 @@ class HomeViewModel(private val repo: NovelsNetworkRepository) : ViewModel() {
             try {
                 val data=repo.searchNovels(apikey,query)
                 searchdata.value= Response.Success(data)
-            }catch (e: Exception){
+            }catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception){
                 searchdata.value= Response.Error(e)
             }
         }

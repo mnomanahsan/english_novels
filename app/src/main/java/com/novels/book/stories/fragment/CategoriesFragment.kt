@@ -100,6 +100,14 @@ class CategoriesFragment : Fragment() {
         }
     }
 
+    fun retryFailedRequests() {
+        if (::viewmodel.isInitialized && view != null &&
+            viewmodel.catagoriesLD.value is Response.Error
+        ) {
+            viewmodel.loadCategories()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         viewmodel.loadCategories()

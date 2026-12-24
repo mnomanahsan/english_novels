@@ -339,6 +339,17 @@ class HomeFragment : Fragment() {
     }
 
 
+    fun retryFailedRequests() {
+        if (!::viewmodel.isInitialized || view == null) return
+        if (viewmodel.homecategLD.value is Response.Error) viewmodel.load_home()
+        if (binding.searchDataLayout.visibility == View.VISIBLE &&
+            viewmodel.searchLD.value is Response.Error
+        ) {
+            val query = binding.searchLayout.etSearchInput.text?.toString()?.trim().orEmpty()
+            if (query.isNotBlank()) viewmodel.searchNovel(query)
+        }
+    }
+
     fun reloadHome() {
         viewmodel.load_home()
     }

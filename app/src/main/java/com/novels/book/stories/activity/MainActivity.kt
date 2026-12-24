@@ -24,6 +24,7 @@ import com.novels.book.stories.utils.AdEligibility
 import com.novels.book.stories.utils.AdFreePassUtils
 import com.novels.book.stories.utils.Admobutils
 import com.novels.book.stories.utils.NoInternet
+import com.novels.book.stories.utils.FirebaseUtils
 import com.novels.book.stories.utils.RewardAdUtils
 
 class MainActivity : BaseActivity() {
@@ -70,7 +71,10 @@ class MainActivity : BaseActivity() {
 
 
 //        networkUtils = NoInternet(this@MainActivity)
-        networkUtils = NoInternet(this@MainActivity) {
+        networkUtils = NoInternet(
+            context = this@MainActivity,
+            onInternetAvailable = { refreshOnlineConfiguration() }
+        ) {
             if (
                 !isFinishing &&
                 !isDestroyed &&
@@ -415,6 +419,9 @@ class MainActivity : BaseActivity() {
         if (shouldReloadHome) {
             (newFragment as HomeFragment).reloadHome()
         }
+        if (networkUtils.isInternetConnected() && !FirebaseUtils.Api_key.isNullOrBlank()) {
+            retryVisibleRequests()
+        }
     }
 
 
@@ -494,6 +501,24 @@ override fun onStart() {
 
         activeFragment = manager.fragments.firstOrNull {
             it.id == R.id.frame_view && !it.isHidden
+        }
+    }
+
+    private fun refreshOnlineConfiguration() {
+        FirebaseUtils.refreshConfiguration(this) { _, key ->
+            if (!isFinishing && !isDestroyed &&
+                lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) &&
+                networkUtils.isInternetConnected() && !key.isNullOrBlank()
+            ) {
+                retryVisibleRequests()
+            }
+        }
+    }
+
+    private fun retryVisibleRequests() {
+        when (val fragment = activeFragment) {
+            is HomeFragment -> fragment.retryFailedRequests()
+            is CategoriesFragment -> fragment.retryFailedRequests()
         }
     }
 

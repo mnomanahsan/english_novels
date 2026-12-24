@@ -33,7 +33,9 @@ class NovelsListViewModel(private val repo: NovelsNetworkRepository) : ViewModel
             try {
                 val data=repo.loadNovelsList(apikey,id)
                 _NovelsData.value= Response.Success(data)
-            }catch (e: Exception) {
+            }catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _NovelsData.value= Response.Error(e)
             }
         }

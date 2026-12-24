@@ -59,6 +59,14 @@ class NovelsLlistScreen : BaseActivity() {
         }
     }
 
+    override fun onInternetRestored() {
+        if (::viewmodel.isInitialized && id >= 0 &&
+            viewmodel.NovelsListLD.value is Response.Error
+        ) {
+            viewmodel.loadNovelsList(id)
+        }
+    }
+
     fun observer_data() {
         viewmodel.NovelsListLD.observe(this@NovelsLlistScreen)
         {

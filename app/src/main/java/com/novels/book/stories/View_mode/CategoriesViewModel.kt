@@ -33,7 +33,9 @@ class CategoriesViewModel(private val repo: NovelsNetworkRepository) : ViewModel
             try {
                 val data=repo.loadCategories(apikey)
                 _categoryData.value= Response.Success(data)
-            }catch (e: Exception) {
+            }catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 _categoryData.value= Response.Error(e)
             }
         }
